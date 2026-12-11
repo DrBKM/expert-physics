@@ -22,7 +22,7 @@ window.EP_BOOKS = [
     sample: 'assets/book/physics-connected-xii-sample.pdf', color: ['#0E3B54', '#1C7EA8'], icon: '🧲' },
   { id: 'geography', title: 'ভূগোল দর্পণ', sub: 'Geography · WBCS & state exams', price: 0, match: 'geography|ভূগোল',
     about: 'Indian geography for WBCS and other state exams, in Bengali, with maps, tables and previous-year questions.',
-    sample: '', color: ['#1E5A2E', '#3F9A55'], icon: '🌏'},
+    sample: 'assets/book/Bhugol_Darpan_Sample.pdf', color: ['#1E5A2E', '#3F9A55'], icon: '🌏'},
   { id: 'history', title: 'History', sub: 'Ancient, Medieval & Modern India', price: 0, match: 'history|ইতিহাস',
     about: 'Indian history for WBCS and competitive exams: timelines, mind maps and previous-year questions.',
     sample: '', color: ['#5A2E12', '#A35A24'], icon: '🏛️', soon: true },
