@@ -1539,11 +1539,20 @@ function fillCourses(box,list,title){
 let WANT_BOOK=(new URLSearchParams(location.search).get('book')||'').trim().toLowerCase(), JUMP_ID=null;
 function bookJump(){
   if(!WANT_BOOK||!LIST.length) return false;
-  const T=it=>' '+String(it.title||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ')+' ';
+  const T=it=>' '+String(it.title||'').toUpperCase().replace(/[^A-Z0-9ঀ-৿]+/g,' ')+' ';
   const pr=LIST.filter(it=>it.printPrice>0||it.print); if(!pr.length) return false;
-  let it=WANT_BOOK==='xii'?pr.find(x=>/ XII | 12 /.test(T(x))):pr.find(x=>/ XI | 11 /.test(T(x))&&!/ XII /.test(T(x)));
-  if(WANT_BOOK==='xii'&&(!it||it===pr.find(x=>/ XI /.test(T(x))&&!/ XII /.test(T(x))))){   // titles don't say XII: take the 2nd book of the category
-    const same=pr.filter(x=>catOf(x)===catOf(pr[0])); it=pr.find(x=>/ XII /.test(T(x)))||same[1]||same[0]; }
+  let it=null;
+  if(WANT_BOOK==='xi'||WANT_BOOK==='xii'){
+    it=WANT_BOOK==='xii'?pr.find(x=>/ XII | 12 /.test(T(x))):pr.find(x=>/ XI | 11 /.test(T(x))&&!/ XII /.test(T(x)));
+    if(WANT_BOOK==='xii'&&(!it||it===pr.find(x=>/ XI /.test(T(x))&&!/ XII /.test(T(x))))){   // titles don't say XII: take the 2nd book of the category
+      const same=pr.filter(x=>catOf(x)===catOf(pr[0])); it=pr.find(x=>/ XII /.test(T(x)))||same[1]||same[0]; }
+  }else{                                                // other books: words from books.js "match", e.g. geography|ভূগোল
+    const words=WANT_BOOK.split('|').map(w=>w.trim().toUpperCase()).filter(Boolean);
+    const hay=x=>(T(x)+' '+String(x.section||'').toUpperCase()+' '+String(x.category||'').toUpperCase());
+    it=pr.find(x=>words.some(w=>hay(x).includes(w)));
+    if(!it){ WANT_BOOK=''; if(VIEW!=='study') setView('study'); openCat(catOf(pr[0]));
+      setTimeout(()=>toast('This book is not on sale here yet. Ask us on WhatsApp and we will tell you when it is ready.'),600); return true; }
+  }
   if(!it) it=pr[0];
   WANT_BOOK=''; JUMP_ID=it.id;
   if(VIEW!=='study') setView('study');
