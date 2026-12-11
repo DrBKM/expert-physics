@@ -25,7 +25,7 @@ window.EP_BOOKS = [
     sample: 'assets/book/Bhugol_Darpan_Sample.pdf', color: ['#1E5A2E', '#3F9A55'], icon: '🌏'},
   { id: 'history', title: 'History', sub: 'Ancient, Medieval & Modern India', price: 0, match: 'history|ইতিহাস',
     about: 'Indian history for WBCS and competitive exams: timelines, mind maps and previous-year questions.',
-    sample: '', color: ['#5A2E12', '#A35A24'], icon: '🏛️', soon: true },
+    sample: 'assets/book/Itihas_Darpan_Sample.pdf', color: ['#5A2E12', '#A35A24'], icon: '🏛️' },
   { id: 'environment', title: 'Environmental Science', sub: 'EVS for TET & job exams', price: 0, match: 'environment|পরিবেশ|evs',
     about: 'Ecology, pollution, biodiversity and climate in simple language, for TET, WBCS and other job exams.',
     sample: '', color: ['#0F5047', '#22917F'], icon: '🌿', soon: true },
