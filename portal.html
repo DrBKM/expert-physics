@@ -255,6 +255,7 @@
  .cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:6px}
  .course{padding:16px 18px;display:flex;flex-direction:column;gap:6px}
  .course.pulse{box-shadow:0 0 0 3px var(--ep-gold,#E3A72F);transition:box-shadow .3s}
+ .row.pulse{box-shadow:inset 0 0 0 3px var(--ep-gold,#E3A72F);background:#FFFBF0;transition:box-shadow .3s}
  .buy-hint{background:#FFF6E0;border:1px solid #F2D49A;border-radius:8px;padding:8px 10px;font-size:13.5px;color:#5a3d00}
  .course .badge{align-self:flex-start}
  .ctitle{font-weight:700;font-size:15.5px}
@@ -931,6 +932,7 @@ function renderList(l){
   { const own=LIST.filter(x=>x.level!=='none').length; $('libCount').textContent=(ME&&LIST.length)?'Your library: '+own+' of '+LIST.length+' chapters unlocked.':''; }
   if(SCAT&&!LIST.some(x=>catOf(x)===SCAT)) SCAT=null;
   drawCats(); if(SCAT) draw(); syncStudy(); applyView(); renderCourseSlots();
+  if(WANT_BOOK) bookJump();
 }
 const catOf=it=>it.category||'Other';
 function catCard(n,name,meta,label,fn){
@@ -969,7 +971,7 @@ function draw(){
   if(!CL.length) return box.append(el('div','empty','No chapters in this category yet.'));
   if(!items.length) return box.append(el('div','empty','No chapters match your search.'));
   items.forEach(it=>{
-    const r=el('div','row'+(it.level==='none'?' locked':''));
+    const r=el('div','row'+(it.level==='none'?' locked':'')+(it.id===JUMP_ID?' pulse':'')); r.dataset.id=it.id;
     const mid=el('div'); mid.append(el('div','title',it.title));
     const meta=el('div','meta');
     if(it.section&&it.section!==SCAT) meta.append(el('span','',it.section));
@@ -1496,7 +1498,7 @@ function copyCode(code){
   catch(e){ toast('Coupon code: '+code); }
 }
 function courseCard(c){
-  const d=el('div','card course'); d.dataset.cid=c.id; if(JUMP_CID===c.id&&Date.now()<JUMP_UNTIL) d.classList.add('pulse');
+  const d=el('div','card course');
   d.append(el('span','badge b-view',c.type==='book'?'📖 Book':(c.platform||'Course')), el('div','ctitle',c.title));
   if(c.description) d.append(el('div','muted small',c.description));
   if(c.price!==null){
@@ -1532,30 +1534,29 @@ function fillCourses(box,list,title){
   if(title) box.append(el('h3','',title));
   const g=el('div','cgrid'); list.forEach(c=>g.append(courseCard(c))); box.append(g);
 }
-/* "Buy" links from the books pages: portal.html?book=xi#books (or xii) go straight to that book's order form */
-let WANT_BOOK=(new URLSearchParams(location.search).get('book')||'').trim().toLowerCase(), JUMP_CID=null, JUMP_UNTIL=0;
+/* "Buy" links from the books pages: portal.html?book=xi#study (or xii) open Study material, the category that
+   holds the printed books, and point at that book's row with its "Printed copy" button */
+let WANT_BOOK=(new URLSearchParams(location.search).get('book')||'').trim().toLowerCase(), JUMP_ID=null;
 function bookJump(){
-  if(!WANT_BOOK) return false;
-  const T=c=>' '+String(c.title||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ')+' ';
-  const fit=c=>c.type==='book'&&c.price>0&&(WANT_BOOK==='xii'?/ XII | 12 /.test(T(c)):WANT_BOOK==='xi'?(/ XI | 11 /.test(T(c))&&!/ XII /.test(T(c))):true);
-  const c=COURSES.find(fit)||COURSES.find(x=>x.type==='book'&&x.price>0);
-  if(!c) return false;
-  JUMP_CID=c.id; JUMP_UNTIL=Date.now()+9000;
-  const q=()=>document.querySelector('#allCourses [data-cid="'+CSS.escape(String(c.id))+'"]');
-  const mark=()=>{ const card=q(); if(!card) return; card.classList.add('pulse');
-    if(!ME&&!card.querySelector('.buy-hint')) card.querySelector('.ctitle').after(el('div','buy-hint','👇 Tap “Buy the printed book” below. You’ll sign in once, then the order form opens.'));
-    card.scrollIntoView({behavior:'smooth',block:'center'}); };
-  // the page keeps loading (and redrawing the list) for a moment, so find the book again and scroll until it settles
-  [0,700,1600,3000].forEach(t=>setTimeout(mark,t));
-  setTimeout(()=>{ JUMP_CID=null; const card=q(); if(card) card.classList.remove('pulse'); },9000);
-  if(ME){ WANT_BOOK=''; setTimeout(()=>shipForm({id:'BOOK-'+c.id,title:c.title,printPrice:c.price,printShip:PSHIP}),900); }
+  if(!WANT_BOOK||!LIST.length) return false;
+  const T=it=>' '+String(it.title||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ')+' ';
+  const pr=LIST.filter(it=>it.printPrice>0||it.print); if(!pr.length) return false;
+  let it=WANT_BOOK==='xii'?pr.find(x=>/ XII | 12 /.test(T(x))):pr.find(x=>/ XI | 11 /.test(T(x))&&!/ XII /.test(T(x)));
+  if(WANT_BOOK==='xii'&&(!it||it===pr.find(x=>/ XI /.test(T(x))&&!/ XII /.test(T(x))))){   // titles don't say XII: take the 2nd book of the category
+    const same=pr.filter(x=>catOf(x)===catOf(pr[0])); it=pr.find(x=>/ XII /.test(T(x)))||same[1]||same[0]; }
+  if(!it) it=pr[0];
+  WANT_BOOK=''; JUMP_ID=it.id;
+  if(VIEW!=='study') setView('study');
+  openCat(catOf(it));
+  const go=()=>{ const r=document.querySelector('#list [data-id="'+CSS.escape(String(it.id))+'"]'); if(r){ r.classList.add('pulse'); r.scrollIntoView({behavior:'smooth',block:'center'}); } };
+  [300,1000,2200].forEach(t=>setTimeout(go,t));
+  setTimeout(()=>{ JUMP_ID=null; const r=document.querySelector('#list .row.pulse'); if(r) r.classList.remove('pulse'); },9000);
   return true;
 }
 function renderCourseSlots(){
   const all=$('allCourses'); all.innerHTML=''; COURSES.forEach(c=>all.append(courseCard(c)));
   show('coursesBox',COURSES.length>0);
-  if(!BOOKS_JUMPED&&(location.hash==='#books'||WANT_BOOK)&&COURSES.length){ BOOKS_JUMPED=true; if(!bookJump()&&location.hash==='#books') $('coursesBox').scrollIntoView({behavior:'smooth',block:'start'}); }
-  else if(WANT_BOOK&&ME&&COURSES.length) bookJump();      // came back after signing in: open the order form now
+  if(!BOOKS_JUMPED&&location.hash==='#books'&&COURSES.length){ BOOKS_JUMPED=true; $('coursesBox').scrollIntoView({behavior:'smooth',block:'start'}); }
   fillCourses($('chapCourses'), SCAT?COURSES.filter(c=>courseMatch(c,[SCAT])):[], '🎓 Video lessons for this topic');
   fillCourses($('tCourses'), TCAT?COURSES.filter(c=>courseMatch(c,[TCAT,TSUB])):[], '🎓 Learn before you test: video courses & books');
 }
