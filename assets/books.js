@@ -22,10 +22,10 @@ window.EP_BOOKS = [
     sample: 'assets/book/physics-connected-xii-sample.pdf', color: ['#0E3B54', '#1C7EA8'], icon: '🧲' },
   { id: 'geography', title: 'ভূগোল দর্পণ', sub: 'Geography · WBCS & state exams', price: 0, match: 'geography|ভূগোল',
     about: 'Indian geography for WBCS and other state exams, in Bengali, with maps, tables and previous-year questions.',
-    sample: 'assets/book/Bhugol_Darpan_Sample.pdf', color: ['#1E5A2E', '#3F9A55'], icon: '🌏'},
+    sample: 'assets/book/Bhugol_Darpan_Sample.pdf', color: ['#1E5A2E', '#3F9A55'], icon: '🌏',hide:true},
   { id: 'history', title: 'History', sub: 'Ancient, Medieval & Modern India', price: 0, match: 'history|ইতিহাস',
     about: 'Indian history for WBCS and competitive exams: timelines, mind maps and previous-year questions.',
-    sample: 'assets/book/Itihas_Darpan_Sample.pdf', color: ['#5A2E12', '#A35A24'], icon: '🏛️' },
+    sample: 'assets/book/Itihas_Darpan_Sample.pdf', color: ['#5A2E12', '#A35A24'], icon: '🏛️',hide:true },
   { id: 'environment', title: 'Environmental Science', sub: 'EVS for TET & job exams', price: 0, match: 'environment|পরিবেশ|evs',
     about: 'Ecology, pollution, biodiversity and climate in simple language, for TET, WBCS and other job exams.',
     sample: '', color: ['#0F5047', '#22917F'], icon: '🌿', soon: true },
@@ -49,7 +49,7 @@ window.EP_BOOKS = [
     : `<span class="bk-cov${big ? ' big' : ''}" style="--c1:${b.color[0]};--c2:${b.color[1]}"><i>${b.icon || '📘'}</i><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span>`;
 
   function render(root) {
-    const books = window.EP_BOOKS || [];
+    const books = (window.EP_BOOKS || []).filter(b => !b.hide);
     if (!books.length) return;
     root.classList.add('bk-shelf');
     root.innerHTML = `<div class="bk-front" aria-live="polite"></div>
