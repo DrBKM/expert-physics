@@ -254,6 +254,7 @@
  /* ---- courses + rewards ---- */
  .cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:6px}
  .course{padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+ .course.pulse{box-shadow:0 0 0 3px var(--ep-gold,#E3A72F);transition:box-shadow .3s}
  .course .badge{align-self:flex-start}
  .ctitle{font-weight:700;font-size:15.5px}
  .cprice{display:flex;gap:8px;align-items:baseline}
@@ -1029,6 +1030,7 @@ function buy(it,level,amt){
                         :'View online only';
   setAmount(amt,null);
   say($('gwmsg'),'');
+  setTimeout(()=>autoCoupon(CUR),0);
   if(it.pending) say($('gwmsg'),'An older payment for this is still waiting for approval.');
 
   const t=$('tgbox'); t.innerHTML='';
@@ -1045,6 +1047,16 @@ function buy(it,level,amt){
   show('pay',1); $('pay').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+/* a coupon remembered from a shared link (?coupon=CODE) or the offer strip is tried once at checkout */
+async function autoCoupon(want){
+  let s=null; try{ s=JSON.parse(localStorage.getItem('epCoupon')||'null'); }catch(e){}
+  if(!s||!s.code||Date.now()-s.t>30*864e5||!want||CUR!==want) return;
+  const r=await call('coupon',{itemId:want.id,level:want.level,code:s.code});
+  if(CUR!==want||COUPON||!r.ok) return;              // not valid for this item: say nothing, the box stays empty
+  $('cp_code').value=r.code; COUPON={code:r.code,final:r.final,discount:r.discount};
+  setAmount(r.final,r.base); say($('cpmsg'),'Coupon '+r.code+' applied. You save ₹'+rs(r.discount)+'.',1);
+  if(ME.gateway||r.final===0) prepareOrder();
+}
 /* coupon: check it on the server, show the new price, then prepare the order again with the code */
 async function applyCoupon(b){
   if(!CUR) return;
@@ -1180,6 +1192,7 @@ async function onPaid(info){
   POLL++;
   const bought=info||(CUR?{item:CUR.id,level:CUR.level,title:CUR.title,order:ORDER}:null);
   const isDl=bought&&bought.level==='download';
+  try{ localStorage.removeItem('epCoupon'); }catch(e){}
   toast(bought&&bought.level==='print'?'✅ Payment received. Your printed copy order is placed.':'✅ Payment received. Unlocked!');
   if($('gwmsg')) say($('gwmsg'),'✅ Your purchase is unlocked.',1);
   const m=await call('me'); if(m.ok){ME=m;applyMe();}
@@ -1482,7 +1495,7 @@ function copyCode(code){
   catch(e){ toast('Coupon code: '+code); }
 }
 function courseCard(c){
-  const d=el('div','card course');
+  const d=el('div','card course'); d.dataset.cid=c.id;
   d.append(el('span','badge b-view',c.type==='book'?'📖 Book':(c.platform||'Course')), el('div','ctitle',c.title));
   if(c.description) d.append(el('div','muted small',c.description));
   if(c.price!==null){
@@ -1518,10 +1531,25 @@ function fillCourses(box,list,title){
   if(title) box.append(el('h3','',title));
   const g=el('div','cgrid'); list.forEach(c=>g.append(courseCard(c))); box.append(g);
 }
+/* "Buy" links from the books pages: portal.html?book=xi#books (or xii) go straight to that book's order form */
+let WANT_BOOK=(new URLSearchParams(location.search).get('book')||'').trim().toLowerCase(), BOOK_ASKED=false;
+function bookJump(){
+  if(!WANT_BOOK) return false;
+  const T=c=>' '+String(c.title||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ')+' ';
+  const fit=c=>c.type==='book'&&c.price>0&&(WANT_BOOK==='xii'?/ XII | 12 /.test(T(c)):WANT_BOOK==='xi'?(/ XI | 11 /.test(T(c))&&!/ XII /.test(T(c))):true);
+  const c=COURSES.find(fit)||COURSES.find(x=>x.type==='book'&&x.price>0);
+  if(!c) return false;
+  const card=document.querySelector('#allCourses [data-cid="'+CSS.escape(String(c.id))+'"]');
+  if(card){ card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.add('pulse'); setTimeout(()=>card.classList.remove('pulse'),4000); }
+  if(ME){ WANT_BOOK=''; setTimeout(()=>shipForm({id:'BOOK-'+c.id,title:c.title,printPrice:c.price,printShip:PSHIP}),500); }
+  else if(!BOOK_ASKED){ BOOK_ASKED=true; setTimeout(()=>openAuth('Sign in (or create a free account) to order “'+c.title+'”. The order form opens right after.'),900); }
+  return true;
+}
 function renderCourseSlots(){
   const all=$('allCourses'); all.innerHTML=''; COURSES.forEach(c=>all.append(courseCard(c)));
   show('coursesBox',COURSES.length>0);
-  if(!BOOKS_JUMPED&&location.hash==='#books'&&COURSES.length){ BOOKS_JUMPED=true; $('coursesBox').scrollIntoView({behavior:'smooth',block:'start'}); }
+  if(!BOOKS_JUMPED&&(location.hash==='#books'||WANT_BOOK)&&COURSES.length){ BOOKS_JUMPED=true; if(!bookJump()&&location.hash==='#books') $('coursesBox').scrollIntoView({behavior:'smooth',block:'start'}); }
+  else if(WANT_BOOK&&ME&&COURSES.length) bookJump();      // came back after signing in: open the order form now
   fillCourses($('chapCourses'), SCAT?COURSES.filter(c=>courseMatch(c,[SCAT])):[], '🎓 Video lessons for this topic');
   fillCourses($('tCourses'), TCAT?COURSES.filter(c=>courseMatch(c,[TCAT,TSUB])):[], '🎓 Learn before you test: video courses & books');
 }

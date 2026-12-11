@@ -71,3 +71,12 @@
 .ep-wa svg{width:28px;height:28px;fill:#fff}
 .ep-wa:focus-visible{outline:3px solid var(--ep-gold);outline-offset:3px}
 @media print{.ep-head,.ep-foot,.ep-wa{display:none}}
+
+/* ---------- offer strip (coupons with show=TRUE) ---------- */
+.ep-offer{background:linear-gradient(90deg,#FFF6E0,#FDEBC4);border-bottom:1px solid #F2D49A;font-family:var(--ep-sans);font-size:14px;color:var(--ep-ink)}
+.ep-offer .ep-w{padding:7px 0}
+.ep-offer-i{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:3px 0}
+.ep-offer-tag{background:var(--ep-gold);color:#3a2500;font-weight:700;font-size:12px;border-radius:999px;padding:2px 9px}
+.ep-offer-code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700;letter-spacing:.6px;border:1.5px dashed var(--ep-gold-d);border-radius:6px;padding:1px 8px;background:#fff}
+.ep-offer button,.ep-offer a{font:inherit;font-size:13px;font-weight:600;color:var(--ep-blue);background:none;border:0;padding:2px 4px;cursor:pointer;text-decoration:none}
+.ep-offer button:hover,.ep-offer a:hover{text-decoration:underline}

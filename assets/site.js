@@ -46,7 +46,7 @@ window.EP_SITE = {
   <nav class="ep-nav" id="epNav" aria-label="Main"><ul>${items}</ul></nav>
   ${onPortal ? '' : '<a class="ep-cta" href="portal.html">Student sign in</a>'}
 </div></header>`;
-  document.currentScript.insertAdjacentHTML('afterend', header);
+  document.currentScript.insertAdjacentHTML('afterend', header + '<div class="ep-offer" id="epOffer" hidden></div>');
 
   const head = document.getElementById('epHead');
   head.querySelector('.ep-burger').addEventListener('click', e => {
@@ -123,6 +123,49 @@ ${onPortal ? '' : `<a class="ep-wa" href="https://wa.me/${S.whatsapp}" target="_
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
   })();
+  // ---------- Offers: coupons marked show=TRUE in the Coupons tab appear as a strip under the menu ----------
+  // A shared link like  portal.html?coupon=EXPHY01  remembers the code and fills it in at checkout.
+  (function () {
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const q = new URLSearchParams(location.search).get('coupon');
+    if (q) try { localStorage.setItem('epCoupon', JSON.stringify({code: q.trim().toUpperCase(), t: Date.now()})); } catch (e) {}
+    const base = location.href.replace(/[^/]*([?#].*)?$/, '');
+    const where = f => /PRINT/i.test(f) ? 'portal.html#books' : /TEST/i.test(f) ? 'portal.html#tests' : 'portal.html#study';
+    const linkFor = o => base + where(o.for).replace('#', '?coupon=' + encodeURIComponent(o.code) + '#');
+    function draw(items) {
+      const box = document.getElementById('epOffer');
+      if (!box || !items || !items.length) return;
+      box.innerHTML = '<div class="ep-w">' + items.slice(0, 3).map((o, i) => `<div class="ep-offer-i">
+        <span class="ep-offer-tag">🎟 Offer</span><span><b>${esc(o.label)}</b>${o.note ? ' · ' + esc(o.note) : ''}${o.min ? ' · on ₹' + o.min + '+' : ''}${o.until ? ' · till ' + esc(o.until) : ''}</span>
+        <span class="ep-offer-code">${esc(o.code)}</span>
+        <button type="button" data-copy="${i}">Copy code</button>
+        <a href="${esc(linkFor(o))}">Use now →</a>
+        <button type="button" data-share="${i}">Share</button></div>`).join('') + '</div>';
+      box.hidden = false;
+      box.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const o = items[+(b.dataset.copy ?? b.dataset.share)];
+        if (b.dataset.copy != null) {
+          try { await navigator.clipboard.writeText(o.code); b.textContent = 'Copied ✓'; } catch (x) { b.textContent = o.code; }
+          try { localStorage.setItem('epCoupon', JSON.stringify({code: o.code, t: Date.now()})); } catch (x) {}
+          return;
+        }
+        const text = `${S.name}: ${o.label}${o.note ? ' (' + o.note + ')' : ''}. Use coupon ${o.code}${o.until ? ' till ' + o.until : ''}.`, url = linkFor(o);
+        if (navigator.share) { try { await navigator.share({title: S.name + ' offer', text: text, url: url}); } catch (x) {} }
+        else window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+      };
+    }
+    let cached = null;
+    try { const c = JSON.parse(sessionStorage.getItem('epOffers') || 'null'); if (c && Date.now() - c.t < 10 * 60000) cached = c.items; } catch (e) {}
+    const go = () => {
+      if (cached) return draw(cached);
+      fetch(S.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({api: 'offers', p: {}, token: null})})
+        .then(r => r.json()).then(j => { if (!j.ok) return; try { sessionStorage.setItem('epOffers', JSON.stringify({t: Date.now(), items: j.items || []})); } catch (e) {} draw(j.items); })
+        .catch(() => {});
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  })();
+
   // Student reviews from the portal (only on pages with <div id="liveReviews">)
   window.EP_loadReviews = async function (box, max) {
     if (!box) return;
