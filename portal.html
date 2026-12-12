@@ -255,6 +255,10 @@
  .cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:6px}
  .course{padding:16px 18px;display:flex;flex-direction:column;gap:6px}
  .course.pulse{box-shadow:0 0 0 3px var(--ep-gold,#E3A72F);transition:box-shadow .3s}
+ .ship-how{display:grid;gap:8px;margin:6px 0 12px;padding:10px 12px;border:1px solid var(--ep-line,#E3E7F0);border-radius:10px;background:#F8FAFF}
+ .ship-how label{display:flex!important;flex-direction:row;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer;margin:0}
+ .ship-how input[type=radio]{width:18px!important;height:18px;min-height:0;flex:none;margin:2px 0 0;padding:0;accent-color:#2B4FB8}
+ .ship-how small{display:block;font-weight:400;font-size:.85em;color:var(--ep-muted,#5B6478);margin-top:2px}
  .row.pulse{box-shadow:inset 0 0 0 3px var(--ep-gold,#E3A72F);background:#FFFBF0;transition:box-shadow .3s}
  .buy-hint{background:#FFF6E0;border:1px solid #F2D49A;border-radius:8px;padding:8px 10px;font-size:13.5px;color:#5a3d00}
  .course .badge{align-self:flex-start}
@@ -1133,6 +1137,7 @@ function drawPasses(){
   });
 }
 /* printed copy: quantity + delivery address, then the normal Razorpay payment */
+const PICKUP_PLACE='Pratyusha, #03-A, Purulia 723101';   // must match PICKUP_PLACE in Code.gs
 function shipForm(it){
   if(!ME) return askSignin('Sign in to order the printed copy. Your order and its status stay in your account.');
   let sv={}; try{sv=JSON.parse(localStorage.getItem('ship')||'{}');}catch(e){}
@@ -1142,32 +1147,44 @@ function shipForm(it){
     i.id='sh_'+id; i.value=attrs.value!=null?attrs.value:(sv[id]||''); Object.keys(attrs).forEach(k=>{ if(k!=='tag'&&k!=='value') i.setAttribute(k,attrs[k]); });
     l.htmlFor=i.id; return [l,i]; };
   box.append(el('h3','','📖 Order the printed copy'), el('p','muted small',it.title));
+  // how to receive it: by post (+ delivery charge) or collect in person (no postage, no address)
+  const how=el('div','ship-how'); let mode=sv.mode==='pickup'?'pickup':'post';
+  how.innerHTML=`<label><input type="radio" name="sh_mode" value="post"${mode==='post'?' checked':''}><span>🚚 Deliver by post${ship?' (+ ₹'+rs(ship)+')':''}</span></label>
+    <label><input type="radio" name="sh_mode" value="pickup"${mode==='pickup'?' checked':''}><span>🏠 I'll collect it in person<small>${PICKUP_PLACE} · no postal charge, no address needed</small></span></label>`;
   const q=f('qty','Copies',{type:'number',min:1,max:10,value:1}), tot=el('p','ship-total');
-  const upd=()=>{ const n=Math.max(1,Math.min(10,Number(q[1].value)||1));
-    tot.textContent='Total ₹'+rs(n*it.printPrice+ship)+(ship?' (₹'+rs(n*it.printPrice)+' + ₹'+rs(ship)+' delivery)':' · free delivery'); };
+  const upd=()=>{ const n=Math.max(1,Math.min(10,Number(q[1].value)||1)), sp=mode==='pickup'?0:ship;
+    tot.textContent='Total ₹'+rs(n*it.printPrice+sp)+(mode==='pickup'?' · collect in person, no postal charge':sp?' (₹'+rs(n*it.printPrice)+' + ₹'+rs(sp)+' delivery)':' · free delivery'); };
   q[1].oninput=upd;
-  box.append(...q, ...f('name','Name for delivery',{autocomplete:'name',required:''}),
-    ...f('phone','Mobile number (for the courier)',{type:'tel',inputmode:'numeric',maxlength:10,autocomplete:'tel-national',required:''}),
-    ...f('addr','Full address (house, street, landmark)',{tag:'textarea',rows:3,autocomplete:'street-address',required:''}));
+  const nm=f('name','Name for delivery',{autocomplete:'name',required:''}),
+        ph=f('phone','Mobile number (for the courier)',{type:'tel',inputmode:'numeric',maxlength:10,autocomplete:'tel-national',required:''}),
+        ad=f('addr','Full address (house, street, landmark)',{tag:'textarea',rows:3,autocomplete:'street-address',required:''});
+  box.append(how, ...q, ...nm, ...ph, ...ad);
   const row=el('div','ship-row');
   const c=f('city','Town / district',{autocomplete:'address-level2',required:''}), st=f('state','State',{autocomplete:'address-level1',value:sv.state||'West Bengal'}),
         pn=f('pin','PIN code',{inputmode:'numeric',maxlength:6,autocomplete:'postal-code',required:''});
   [c,st,pn].forEach(x=>{ const d=el('div'); d.append(...x); row.append(d); });
   const msg=el('div','msg'), go=el('button','btn btn-gold block','Continue to payment'); go.type='submit';
   box.append(row, tot, go, msg, mkBtn('Cancel','btn-outline sm block',null,()=>bg.remove()));
-  upd();
+  const setMode=m=>{ mode=m; const pk=m==='pickup';
+    [...ad,row].forEach(x=>x.style.display=pk?'none':'');
+    ad[1].required=!pk; [c,pn].forEach(x=>x[1].required=!pk);
+    nm[0].textContent=pk?'Your name':'Name for delivery'; ph[0].textContent=pk?'Mobile number (we call when it is ready)':'Mobile number (for the courier)'; upd(); };
+  how.onchange=e=>{ if(e.target.name==='sh_mode') setMode(e.target.value); };
+  setMode(mode);
   box.onsubmit=e=>{
     e.preventDefault();
-    const v=k=>$('sh_'+k).value.trim(), d={qty:Math.max(1,Math.min(10,Number(v('qty'))||1)),name:v('name'),
-      phone:v('phone').replace(/\D/g,'').slice(-10),addr:v('addr'),city:v('city'),state:v('state'),pin:v('pin')};
-    if(!d.name) return say(msg,'Enter the name for delivery.');
+    const v=k=>$('sh_'+k).value.trim(), pk=mode==='pickup', d={mode,qty:Math.max(1,Math.min(10,Number(v('qty'))||1)),name:v('name'),
+      phone:v('phone').replace(/\D/g,'').slice(-10),addr:pk?'':v('addr'),city:pk?'':v('city'),state:pk?'':v('state'),pin:pk?'':v('pin')};
+    if(!d.name) return say(msg,pk?'Enter your name.':'Enter the name for delivery.');
     if(!/^[6-9]\d{9}$/.test(d.phone)) return say(msg,'Enter a valid 10-digit mobile number.');
-    if(d.addr.length<10) return say(msg,'Enter the full delivery address.');
-    if(!d.city) return say(msg,'Enter the town or district.');
-    if(!/^\d{6}$/.test(d.pin)) return say(msg,'Enter the 6-digit PIN code.');
-    try{ localStorage.setItem('ship',JSON.stringify(Object.assign({},d,{qty:1}))); }catch(err){}
+    if(!pk){
+      if(d.addr.length<10) return say(msg,'Enter the full delivery address.');
+      if(!d.city) return say(msg,'Enter the town or district.');
+      if(!/^\d{6}$/.test(d.pin)) return say(msg,'Enter the 6-digit PIN code.');
+    }
+    try{ const keep=pk?Object.assign({},sv,{name:d.name,phone:d.phone,mode:'pickup'}):Object.assign({},d); keep.qty=1; localStorage.setItem('ship',JSON.stringify(keep)); }catch(err){}
     bg.remove();
-    buy({id:'PRINT:'+it.id,title:it.title+' (printed copy'+(d.qty>1?' × '+d.qty:'')+')',ship:d},'print',d.qty*it.printPrice+ship);
+    buy({id:'PRINT:'+it.id,title:it.title+' (printed copy'+(d.qty>1?' × '+d.qty:'')+(pk?', collect in person':'')+')',ship:d},'print',d.qty*it.printPrice+(pk?0:ship));
   };
   bg.onclick=e=>{ if(e.target===bg) bg.remove(); };
   document.body.append(bg); $('sh_name').focus();
