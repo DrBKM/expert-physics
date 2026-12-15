@@ -47,6 +47,20 @@
   .split2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ep-line);border-radius:10px;overflow:hidden} @media(max-width:640px){.split2{grid-template-columns:1fr}}
   .split2>div{padding:12px 14px} .split2>div:first-child{background:#F3F6FF} .split2>div:last-child{background:#FFF8EA}
   .split2 ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.55}
+  .gcal{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+  .gcal a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ep-line);border-radius:999px;padding:6px 12px;font:600 13px var(--ep-sans);color:var(--ep-ink);text-decoration:none;background:#fff}
+  .gcal a:hover{border-color:var(--ep-ink)}
+  .flow{border:1px solid var(--ep-line);border-radius:12px;padding:18px 20px;background:var(--ep-paper)}
+  .flow .stp{display:inline-block;font:700 11px var(--ep-sans);letter-spacing:.5px;text-transform:uppercase;color:#1D4ED8;background:#E8EEFF;border-radius:999px;padding:3px 10px}
+  .flow .fq{font-size:1.12rem;font-weight:600;color:var(--ep-ink);margin:10px 0 4px} .flow .fh{font-size:.9rem;color:var(--ep-muted);margin:0 0 14px}
+  .flow .yn{display:flex;gap:10px;flex-wrap:wrap} .flow .yn button{border-radius:8px;padding:9px 22px;font:600 14px var(--ep-sans);cursor:pointer;border:1px solid var(--ep-ink)}
+  .flow .yn .y{background:var(--ep-ink);color:#fff} .flow .yn .n{background:#fff;color:var(--ep-ink)}
+  .trail{font-size:12.5px;color:var(--ep-muted);margin:10px 0 0} .trail b{color:var(--ep-ink)}
+  .out{border-left:5px solid #1D4ED8;background:#fff;border-radius:8px;padding:14px 16px;margin-top:4px}
+  .out .r{font:700 12px var(--ep-sans);text-transform:uppercase;letter-spacing:.4px} .out .tt{font:700 1.1rem var(--ep-serif);color:var(--ep-ink);margin:2px 0 4px}
+  .out ol{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.55}
+  .quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+  .quad div{border:1px solid var(--ep-line);border-radius:10px;padding:10px 12px;background:#fff;font-size:13px;color:var(--ep-muted)} .quad b{display:block;font-size:14px;margin-bottom:2px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -59,7 +73,7 @@
 
   <div class="lock" id="lock">
     <h3 style="margin:0">Owner key</h3>
-    <p class="muted" style="margin:6px 0 0">Expertphysics<b>OWNER_KEY</b> in Apps Script ▸ Project settings ▸ Script properties. Your numbers stay in your Google Sheet.</p>
+    <p class="muted" style="margin:6px 0 0">Enter the key you saved as <b>OWNER_KEY</b> in Apps Script ▸ Project settings ▸ Script properties. Your numbers stay in your Google Sheet.</p>
     <input id="key" type="password" autocomplete="current-password" placeholder="Owner key">
     <label class="muted" style="font-size:13px"><input type="checkbox" id="remember" style="width:auto;margin:0 6px 0 0">Remember on this device</label>
     <div style="margin-top:12px"><button class="btn gold" id="unlock" type="button">Open the desk</button><span class="msg" id="lmsg"></span></div>
@@ -67,13 +81,22 @@
 
   <div id="desk" hidden>
     <div class="tabs" id="tabs">
-      <button class="on" data-t="today">Today</button><button data-t="ceo">CEO dashboard</button><button data-t="hr">HR &amp; team</button>
+      <button class="on" data-t="today">Today</button><button data-t="decide">Decide a task</button><button data-t="ceo">CEO dashboard</button><button data-t="hr">HR &amp; team</button>
       <button data-t="play">Playbook &amp; checklist</button><button data-t="journal">Journal</button>
       <button type="button" id="lockBtn" style="margin-left:auto">🔒 Lock</button>
     </div>
 
     <!-- TODAY -->
     <div data-p="today">
+      <div class="box"><h3>Task management</h3>
+        <p class="muted" style="margin:0">Plan the day in Google Calendar: teaching blocks first, one admin slot, then the decisions from <b>Decide a task</b>.</p>
+        <div class="gcal">
+          <a href="https://calendar.google.com/calendar/r/day" target="_blank" rel="noopener">📅 Today in Google Calendar</a>
+          <a href="https://calendar.google.com/calendar/r/week" target="_blank" rel="noopener">🗓 This week</a>
+          <a href="https://calendar.google.com/calendar/r/tasks" target="_blank" rel="noopener">✅ Google Tasks</a>
+          <a href="#" id="gcNew" target="_blank" rel="noopener">＋ New event</a>
+        </div>
+      </div>
       <div class="grid2">
         <div class="box"><h3>Today's drill <span class="hat" id="dHat"></span></h3>
           <div class="drill"><div class="q" id="dQ"></div><p class="muted" id="dCtx" style="margin:6px 0 0"></p>
@@ -88,6 +111,38 @@
         </div>
       </div>
       <div class="box"><h3>This week at a glance</h3><div class="kpis" id="kpiToday"></div></div>
+    </div>
+
+    <!-- DECIDE -->
+    <div data-p="decide" hidden>
+      <div class="box"><h3>Decide a task in 15 seconds <span class="msg">· 5 checks → one route → logged in the sheet</span></h3>
+        <label class="muted" style="font-size:13px;display:block;margin:4px 0 10px">The task or request
+          <input id="dkTask" placeholder="e.g. Parent wants a separate Sunday batch" style="width:100%;padding:9px 10px;border:1px solid var(--ep-line);border-radius:8px;font:15px var(--ep-sans);margin-top:4px"></label>
+        <div class="flow" id="flow"></div>
+        <div id="dkLog" hidden>
+          <form class="f" id="fDecide">
+            <label>Date<input type="date" name="date" required></label>
+            <label>Route<input name="route" readonly></label>
+            <label>Owner<input name="owner" placeholder="Me / name"></label>
+            <label>Due / do on<input type="date" name="due"></label>
+            <label>Start time<input type="time" name="time"></label>
+            <label>Minutes<input type="number" name="mins" min="5" step="5"></label>
+            <label class="wide">Decision / next action<input name="action" required></label>
+            <label class="wide">Why (one line)<input name="note"></label>
+            <button class="btn gold" type="submit">Log decision in the sheet</button>
+          </form>
+          <div class="gcal"><a href="#" id="dkCal" target="_blank" rel="noopener">📅 Add this to Google Calendar</a><span class="msg" id="dkMsg"></span></div>
+        </div>
+        <div class="quad">
+          <div><b style="color:#B42318">Risk → act today</b>Student safety, law / tax or money at risk: act today, verify with an expert.</div>
+          <div><b style="color:#C2410C">No value → drop / defer</b>No link to results, admissions, cash, brand or team health: say no or park it.</div>
+          <div><b style="color:#B45309">Leverage → delegate</b>A checklist, a form or a staff member can do 80%: write the SOP and hand it off.</div>
+          <div><b style="color:#0F766E">People → HR hat</b>People, morale, hiring or conflict: a private 1-on-1, facts first, write it down.</div>
+          <div><b style="color:#1D4ED8">Strategy / money → CEO hat</b>Strategy, product, price or money: today if it blocks someone in 48 h, else a deep-work slot this week.</div>
+        </div>
+      </div>
+      <div class="box"><h3>Decision log <span class="msg">· Decision_Log tab</span></h3>
+        <div style="overflow-x:auto"><table class="t" id="tDecide"></table></div></div>
     </div>
 
     <!-- CEO -->
@@ -217,7 +272,7 @@ $('tabs').onclick=e=>{ const b=e.target.closest('button[data-t]'); if(!b) return
 document.querySelectorAll('input[type=date]').forEach(i=>i.value=today());
 
 /* ---- forms that add a row to a sheet tab ---- */
-const FORMS={fPulse:'pulse',fHire:'hire',fOne:'oneonone',fFac:'faculty',fJournal:'journal'};
+const FORMS={fPulse:'pulse',fHire:'hire',fOne:'oneonone',fFac:'faculty',fJournal:'journal',fDecide:'decision'};
 Object.entries(FORMS).forEach(([id,tab])=>{ const f=$(id); f.onsubmit=async e=>{ e.preventDefault();
   const b=f.querySelector('button[type=submit]'), row=Object.fromEntries(new FormData(f).entries()); b.disabled=true;
   try{ D=await call('add',{tab,row}); drawAll(); f.reset(); f.querySelectorAll('input[type=date]').forEach(i=>i.value=today()); b.textContent='Saved ✓'; setTimeout(()=>b.textContent=b.dataset.t||b.textContent.replace(' ✓',''),1500); }
@@ -241,6 +296,7 @@ function drawAll(){
   table('tHire',[['date','Date'],['candidate','Candidate'],['subject','Subject'],['test','Test /15',0,1],['x','Demo /20',r=>['clarity','pacing','board','patience'].reduce((s,k)=>s+(Number(r[k])||0),0),1],['decision','Decision'],['note','Notes']],D.hire);
   table('tOne',[['date','Date'],['person','Person'],['struggle','Students struggle'],['support','Support needed']],D.oneonone);
   table('tFac',[['date','Date'],['teacher','Teacher'],['classes','Classes',0,1],['syllabus','Syllabus %',0,1],['testavg','Test avg %',0,1],['feedback','Feedback',0,1]],D.faculty);
+  table('tDecide',[['date','Date'],['task','Task'],['route','Route'],['action','Decision'],['owner','Owner'],['due','Due']],D.decision);
   table('tJournal',[['date','Date'],['hat','Hat'],['did','Did'],['learned','Learned'],['next','Tomorrow']],D.journal);
   drawChecklist(); drawDrill(); drawDaily(); be();
 }
@@ -307,6 +363,68 @@ function drawDaily(){ let t={}; try{ t=JSON.parse(localStorage.getItem('ceoDaily
   $('daily').innerHTML=DAILY.map((x,i)=>`<label class="chk${t[i]?' on':''}"><input type="checkbox" data-dl="${i}"${t[i]?' checked':''}><span><span class="hat ${x[0]==='CEO'?'ceo':'hr'}">${x[0]}</span>${esc(x[1])}</span></label>`).join(''); }
 $('daily').onchange=e=>{ const c=e.target.closest('[data-dl]'); if(!c) return; let t={}; try{ t=JSON.parse(localStorage.getItem('ceoDaily|'+today())||'{}'); }catch(x){}
   t[c.dataset.dl]=c.checked; try{ localStorage.setItem('ceoDaily|'+today(),JSON.stringify(t)); }catch(x){} c.closest('.chk').classList.toggle('on',c.checked); };
+
+/* ---- decide a task: 5 checks, a route, a calendar slot and a log row ---- */
+const FLOW={
+  q0:{step:'Check 1 · Risk',q:'Is a student\'s safety, a legal / tax rule or real money at risk?',hint:'Injury, harassment complaint, GST / TDS notice, a large payment, a data leak.',yes:'o_risk',no:'q1'},
+  q1:{step:'Check 2 · Value',q:'Does it move a core goal (results, admissions, cash, brand) or protect the team?',hint:'If neither students, money nor people gain, it is noise.',yes:'q2',no:'o_drop'},
+  q2:{step:'Check 3 · Leverage',q:'Can a checklist, a form / sheet or a staff member do 80% of it?',hint:'Attendance, fee reminders, timetables, standard replies, test uploads.',yes:'o_del',no:'q3'},
+  q3:{step:'Check 4 · Hat',q:'Is it mainly about people: morale, hiring, conflict or performance?',hint:'Yes = HR hat. No = strategy, product, pricing or money (CEO hat).',yes:'o_hr',no:'q4'},
+  q4:{step:'Check 5 · Urgency',q:'Does it block someone or have a hard deadline within 48 hours?',hint:'Separate fires from building.',yes:'o_now',no:'o_plan'},
+  o_risk:{route:'Risk · act today',hat:'CEO',c:'#B42318',t:'Act today, then verify with an expert',
+    s:['Make it safe first (student, money, data)','Call your CA / lawyer / the parent as needed','Write what happened and what you did','Add a rule to the SOP so it does not repeat'],when:'now',mins:60},
+  o_drop:{route:'Drop / defer',hat:'CEO',c:'#C2410C',t:'Say no politely, or park it in the backlog',
+    s:['Reply kindly: "Not this session; I have noted it."','Put it on the backlog list','Review the backlog on the 1st of next month'],when:'month',mins:30},
+  o_del:{route:'Delegate / automate',hat:'HR',c:'#B45309',t:'Write a 3-step SOP and hand it off',
+    s:['Write the 3 steps (who, what, by when)','Link a form / sheet or a reminder','Hand it to the owner; check once on the due date','After 2 clean runs, stop checking'],when:'due',mins:15},
+  o_hr:{route:'HR hat · people',hat:'HR',c:'#0F766E',t:'Private 1-on-1: listen, facts, agree, write it down',
+    s:['Meet privately within 24–48 hours','Listen first; then the facts and the rule / agreement','Agree one change and a review date','Log it (1-on-1 tab) and follow up'],when:'tomorrow',mins:30},
+  o_now:{route:'CEO hat · today',hat:'CEO',c:'#1D4ED8',t:'Decide today in one focused block',
+    s:['Collect the 2–3 facts you need, no more','Decide; tell the people affected','Unblock the team, then back to teaching'],when:'now',mins:45},
+  o_plan:{route:'CEO hat · deep work',hat:'CEO',c:'#1D4ED8',t:'Book a 60–90 minute deep-work slot this week',
+    s:['Write the question to answer in one line','Book the slot before urgent work takes it','Check the numbers (Sunday dashboard, break-even)','Decide, then log it here'],when:'week',mins:90}};
+let FLOWPATH=[], FLOWOUT=null;
+const ist=()=>new Date(Date.now()+330*60000);
+function slotFor(w){ const d=ist(), ymd=x=>x.toISOString().slice(0,10);
+  if(w==='now'){ const h=d.getUTCHours()+1; return {date:ymd(d),time:(h>21?21:h)+':00'}; }
+  if(w==='tomorrow'){ d.setUTCDate(d.getUTCDate()+1); return {date:ymd(d),time:'17:00'}; }
+  if(w==='week'){ d.setUTCDate(d.getUTCDate()+(d.getUTCDay()>=5?8-d.getUTCDay():2)); return {date:ymd(d),time:'10:00'}; }
+  if(w==='month'){ const m=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)); return {date:ymd(m),time:'10:00'}; }
+  d.setUTCDate(d.getUTCDate()+3); return {date:ymd(d),time:'18:00'}; }
+function calUrl(title,details,date,time,mins){
+  const pad=n=>String(n).padStart(2,'0'), [y,m,dd]=String(date||today()).split('-').map(Number), [hh,mm]=String(time||'10:00').split(':').map(Number);
+  const s=new Date(Date.UTC(y,m-1,dd,hh,mm)), e=new Date(s.getTime()+(Number(mins)||30)*60000);
+  const f=x=>`${x.getUTCFullYear()}${pad(x.getUTCMonth()+1)}${pad(x.getUTCDate())}T${pad(x.getUTCHours())}${pad(x.getUTCMinutes())}00`;
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&details='+encodeURIComponent(details)+'&dates='+f(s)+'/'+f(e)+'&ctz=Asia/Kolkata'; }
+function drawFlow(k){
+  const n=FLOW[k], box=$('flow'), trail=FLOWPATH.length?`<p class="trail">${FLOWPATH.map(x=>`${esc(FLOW[x[0]].step.split('·')[1])}: <b>${x[1]?'Yes':'No'}</b>`).join(' → ')}</p>`:'';
+  if(n.q){ $('dkLog').hidden=true; FLOWOUT=null;
+    box.innerHTML=`<span class="stp">${esc(n.step)}</span><div class="fq">${esc(n.q)}</div><p class="fh">${esc(n.hint)}</p>
+      <div class="yn"><button class="y" type="button" data-go="${n.yes}" data-k="${k}" data-a="1">Yes</button><button class="n" type="button" data-go="${n.no}" data-k="${k}" data-a="0">No</button>
+      ${FLOWPATH.length?'<button class="n" type="button" data-back="1">← Back</button>':''}</div>${trail}`; return; }
+  FLOWOUT=n;
+  box.innerHTML=`<div class="out" style="border-left-color:${n.c}"><div class="r" style="color:${n.c}">${esc(n.hat)} · ${esc(n.route)}</div><div class="tt">${esc(n.t)}</div>
+    <ol>${n.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>${trail}
+    <div class="yn" style="margin-top:10px"><button class="n" type="button" data-back="1">← Back</button><button class="n" type="button" data-restart="1">↺ Start over</button></div>`;
+  const f=$('fDecide'), sl=slotFor(n.when); $('dkLog').hidden=false;
+  f.route.value=n.route; f.date.value=today(); f.due.value=sl.date; f.time.value=sl.time; f.mins.value=n.mins;
+  if(!f.owner.value) f.owner.value=n.route.startsWith('Delegate')?'':'Me'; if(!f.action.value) f.action.value=n.t;
+  calLink();
+}
+function calLink(){ const f=$('fDecide'); if(!FLOWOUT) return;
+  const task=$('dkTask').value.trim()||'Task', title=(FLOWOUT.route.startsWith('Drop')?'Backlog review: ':FLOWOUT.route.startsWith('Delegate')?'Check hand-off: ':'')+task;
+  $('dkCal').href=calUrl(title,`Route: ${FLOWOUT.route}\nDecision: ${f.action.value}\nOwner: ${f.owner.value}\nWhy: ${f.note.value}\n\nSteps:\n- ${FLOWOUT.s.join('\n- ')}\n\nLogged from the Expert Physics CEO & HR desk.`,f.due.value,f.time.value,f.mins.value); }
+$('flow').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.go){ FLOWPATH.push([b.dataset.k,b.dataset.a==='1']); drawFlow(b.dataset.go); }
+  else if(b.dataset.back){ const last=FLOWPATH.pop(); drawFlow(last?last[0]:'q0'); }
+  else if(b.dataset.restart){ FLOWPATH=[]; drawFlow('q0'); } };
+$('fDecide').addEventListener('input',calLink); $('dkTask').addEventListener('input',calLink);
+$('fDecide').addEventListener('submit',()=>{ const f=$('fDecide');   // task + path go into the row (read by the shared form handler)
+  [['task',$('dkTask').value.trim()],['hat',FLOWOUT?FLOWOUT.hat:''],['path',FLOWPATH.map(x=>FLOW[x[0]].step.split('·')[1].trim()+':'+(x[1]?'Y':'N')).join(' ')]].forEach(([n,v])=>{
+    let i=f.querySelector(`input[type=hidden][name=${n}]`); if(!i){ i=document.createElement('input'); i.type='hidden'; i.name=n; f.appendChild(i); } i.value=v; });
+  $('dkMsg').textContent='Saving to Decision_Log… then add it to Google Calendar ←'; }, true);
+drawFlow('q0');
+$('gcNew').href=calUrl('Expert Physics: ','',today(),slotFor('now').time,30);
 
 /* ---- break-even ---- */
 function be(){ const v=id=>Number($(id).value)||0, fee=v('beFee'), rent=v('beRent'), sal=v('beSal'), sh=v('beShare')/100, vc=v('beVar'), n=v('beN');
