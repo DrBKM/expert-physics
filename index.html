@@ -16,13 +16,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/chrome.css">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/quiz.css">
 </head>
 <body>
 <script src="assets/site.js"></script>
 <script src="assets/books.js" defer></script>
 <main id="main">
 <section class="hero" style="background-image:url(assets/img/banner-home.webp)">
-  <div class="w"><h1>Join us to reduce your learning load.</h1><p>Coaching, notes, books and timed mock tests for HS, NEET, JEE, B.Sc., M.Sc., NET, GATE and job exams, taught by experts in their subjects.</p><div class="actions"><a class="btn gold" href="portal.html#tests">Try a mock test</a><a class="btn ghost" href="enroll.html">Join a class</a></div></div>
+  <div class="w"><h1>Join us to reduce your learning load.</h1><p>Coaching, notes, books and timed mock tests for HS, NEET, JEE, B.Sc., M.Sc., NET, GATE and job exams, taught by experts in their subjects.</p><div class="actions"><a class="btn gold" href="#quiz">Take the free 3-minute quiz</a><a class="btn ghost" href="portal.html#tests">Try a mock test</a><a class="btn ghost" href="enroll.html">Join a class</a></div></div>
+</section>
+
+<section class="sec paper" id="quiz">
+  <div class="w">
+    <div class="sec-intro"><h2>Where do you stand? Take the free 3-minute quiz</h2>
+      <p>For NEET (UG), JEE Main, CSIR-NET (Physical Sciences) and WBCS. Seven quick questions and a five-question quick check give you your readiness, a four-week study plan, the selection steps and last year's cut-offs for your category.</p></div>
+    <div id="epQuiz"></div>
+  </div>
 </section>
 
 <section class="sec">
@@ -117,12 +126,13 @@
   <div class="w narrow">
     <p class="install-tip">📱 <b>Get the app:</b> on Android tap ⋮ → <b>Install app</b>; on iPhone, in Safari, tap Share → <b>Add to Home Screen</b>.</p>
     <h2>Not sure where to start?</h2>
-    <p>Take the free 3-minute path quiz for NEET, JEE or WBCS: your readiness, a four-week plan and the qualifying cut-offs for your category. Or send your class and target exam on WhatsApp.</p>
-    <div class="actions"><a class="btn gold" href="quiz.html">Take the 3-minute quiz</a><a class="btn line" data-ep-href="whatsapp" href="#">Message on WhatsApp</a><a class="btn line" href="contact.html#enquire">Fill in the enquiry form</a></div>
+    <p>Take the free 3-minute path quiz for NEET, JEE, CSIR-NET or WBCS: your readiness, a four-week plan and the qualifying cut-offs for your category. Or send your class and target exam on WhatsApp.</p>
+    <div class="actions"><a class="btn gold" href="#quiz">Take the 3-minute quiz</a><a class="btn line" data-ep-href="whatsapp" href="#">Message on WhatsApp</a><a class="btn line" href="contact.html#enquire">Fill in the enquiry form</a></div>
   </div>
 </section>
 </main>
 <div id="site-footer"></div>
+<script src="assets/quiz.js"></script>
 <script>EP_loadReviews(document.getElementById("liveReviews"),6)</script>
 </body>
 </html>
