@@ -23,7 +23,7 @@ window.EP_SITE = {
   const NAV = [
     ['Home', 'index.html'],
     ['Courses', null, [
-      ['Programmes', 'courses.html'], ['Syllabus & timetable', 'syllabus.html'],
+      ['Programmes', 'courses.html'], ['Free 3-minute path quiz', 'quiz.html'], ['Syllabus & timetable', 'syllabus.html'],
       ['Enrolment & fees', 'enroll.html'], ['FAQ', 'faq.html']]],
     ['Study material', 'portal.html#study'],
     ['Mock tests', 'portal.html#tests'],
