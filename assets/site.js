@@ -166,6 +166,14 @@ ${onPortal ? '' : `<a class="ep-wa" href="https://wa.me/${S.whatsapp}" target="_
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();
 
+  // Intro video in the banner: the YouTube player loads only when someone taps play (keeps pages fast)
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.hvid[data-yt]'); if (!b || b.classList.contains('on')) return;
+    b.classList.add('on');
+    b.insertAdjacentHTML('beforeend', '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) +
+      '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="Expert Physics introduction video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');
+  });
+
   // Student reviews from the portal (only on pages with <div id="liveReviews">)
   window.EP_loadReviews = async function (box, max) {
     if (!box) return;
