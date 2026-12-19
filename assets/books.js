@@ -11,15 +11,17 @@
      sample  free sample PDF in assets/book/ (leave '' if none)
      color   two colours for the cover      icon   an emoji for the cover
      cover   optional picture of the real cover, e.g. 'assets/book/covers/geography.webp'
+     shop    publisher's own page for general buy (Classic Shelf). Shows a "Buy from the publisher" button;
+             the old button then becomes "Order direct" for quick local sales through the portal.
      soon    true = shows "Coming soon" instead of Buy
    ===================================================================== */
 window.EP_BOOKS = [
   { id: 'physics-xi', title: 'PHYSICS, CONNECTED', sub: 'Class XI · HS, NEET & JEE', price: 1125, match: 'xi',
     about: 'Class XI physics for the Boards, NEET and JEE. Each chapter builds on the last, and the end-of-chapter notes link by QR code to matching mock tests on this site.',
-    sample: 'assets/book/physics-connected-xi-sample.pdf', color: ['#13245C', '#2B4FB8'], icon: '⚛️' },
+    shop: 'https://classicshelf.in/products/physics-connected-1', sample: 'assets/book/physics-connected-xi-sample.pdf', color: ['#13245C', '#2B4FB8'], icon: '⚛️' },
   { id: 'physics-xii', title: 'PHYSICS, CONNECTED', sub: 'Class XII · HS, NEET & JEE', price: 1100, match: 'xii',
     about: 'Class XII physics for the Boards, NEET and JEE, with worked problems, previous-year questions and QR-linked mock tests.',
-    sample: 'assets/book/physics-connected-xii-sample.pdf', color: ['#0E3B54', '#1C7EA8'], icon: '🧲' },
+    shop: 'https://classicshelf.in/products/physics-connected', sample: 'assets/book/physics-connected-xii-sample.pdf', color: ['#0E3B54', '#1C7EA8'], icon: '🧲' },
   { id: 'geography', title: 'ভূগোল দর্পণ', sub: 'Geography · WBCS & state exams', price: 0, match: 'geography|ভূগোল',
     about: 'Indian geography for WBCS and other state exams, in Bengali, with maps, tables and previous-year questions.',
     sample: 'assets/book/Bhugol_Darpan_Sample.pdf', color: ['#1E5A2E', '#3F9A55'], icon: '🌏',hide:true},
@@ -61,7 +63,9 @@ window.EP_BOOKS = [
       root.querySelectorAll('.bk-tile').forEach(t => t.classList.toggle('on', +t.dataset.i === i));
       const buy = b.soon
         ? `<span class="btn line bk-soon">⏳ Coming soon</span><a class="btn line" href="https://wa.me/917365023766?text=${encodeURIComponent('I would like the book: ' + b.title + ' (' + b.sub + ')')}" target="_blank" rel="noopener">Tell me when it's ready</a>`
-        : `<a class="btn gold" href="${buyUrl(b)}">🛒 Buy printed copy${b.price ? ' <small>' + rs(b.price) + '</small>' : ''}</a>`;
+        : b.shop
+          ? `<a class="btn gold" href="${esc(b.shop)}" target="_blank" rel="noopener">🛒 Buy from the publisher</a><a class="btn line" href="${buyUrl(b)}">Order direct (local)${b.price ? ' <small>' + rs(b.price) + '</small>' : ''}</a>`
+          : `<a class="btn gold" href="${buyUrl(b)}">🛒 Buy printed copy${b.price ? ' <small>' + rs(b.price) + '</small>' : ''}</a>`;
       front.innerHTML = `<div class="bk-pop">${cover(b, true)}</div>
         <div class="bk-info"><h3>${esc(b.title)}</h3><p class="bk-sub">${esc(b.sub)}</p><p>${esc(b.about)}</p>
           <p class="bk-price">${b.soon ? 'Printed copy: coming soon' : b.price ? 'Printed copy ' + rs(b.price) + ' + delivery' : 'Price on request'}</p></div>
