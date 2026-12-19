@@ -1116,6 +1116,10 @@ async function prepareOrder(){
       m.append(document.createElement('br'),a);
       return;
     }
+    if(/sign in/i.test(r.error||'')){   // session expired: ask to sign in again instead of a vague payment error
+      TOKEN=null; try{localStorage.removeItem('qt')}catch(e){}
+      closePay(); return openAuth('Your session has ended. Please sign in again, then tap Buy again.');
+    }
     b.textContent='Online payment unavailable';
     say($('gwmsg'),r.error+' · Tap Cancel and try again.'); return; }
   ORDER=r.id; b.href=r.url; b.classList.remove('dis');
