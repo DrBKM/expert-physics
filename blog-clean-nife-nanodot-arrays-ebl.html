@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanofabrication Notes: Getting Clean Ni80Fe20 Nanodot Arrays with EBL | Expert Physics</title>
+<meta name="description" content="A practical checklist for electron-beam lithography of dense permalloy nanodot lattices, distilled from years of beam time.">
+<meta property="og:title" content="Nanofabrication Notes: Getting Clean Ni80Fe20 Nanodot Arrays with EBL | Expert Physics">
+<meta property="og:description" content="A practical checklist for electron-beam lithography of dense permalloy nanodot lattices, distilled from years of beam time.">
+<meta property="og:image" content="assets/img/banner-home.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/icon-32.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<meta name="theme-color" content="#081333">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/chrome.css">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Nanofabrication Notes: Getting Clean Ni80Fe20 Nanodot Arrays with EBL", "datePublished": "2026-08-28", "author": {"@type": "Person", "name": "Dr. Bipul Kumar Mahato"}, "description": "A practical checklist for electron-beam lithography of dense permalloy nanodot lattices, distilled from years of beam time."}</script>
+</head>
+<body>
+<script src="assets/site.js"></script>
+<main id="main">
+<section class="hero sm" style="background-image:url(assets/img/section-dark.webp)">
+  <div class="w"><p class="crumb"><a href="index.html">Home</a> / <a href="blog.html">Blog</a> / Nanotechnology</p><h1>Nanofabrication Notes: Getting Clean Ni80Fe20 Nanodot Arrays with EBL</h1><p>Dr. Bipul Kumar Mahato · 28 August 2026 · 6 min read</p></div>
+</section>
+<section class="sec"><div class="w narrow prose">
+<p class="lede">A practical checklist for electron-beam lithography of dense permalloy nanodot lattices, distilled from years of beam time.</p>
+<p>Dense Ni80Fe20 nanodot arrays are a workhorse system for magnonics, but the difference between a publishable array and a noisy one is almost entirely in the lithography.</p>
+<p>Here is the checklist I run before every exposure.</p>
+<p><b>Resist stack.</b> A bilayer of PMMA 495K A2 over 950K A3 gives a clean undercut for lift-off and reduces grass from scattered electrons. Bake each layer at 180 C for at least 3 minutes.</p>
+<p><b>Proximity correction.</b> Below 300 nm pitch, forward scattering alone broadens the dose window dramatically. Run a Monte Carlo proximity correction and verify with a dose test array before committing a full write.</p>
+<p><b>Dose latitude.</b> Aim for the center of the dose latitude curve, not the minimum clearing dose. You want margin against beam current drift over a long write.</p>
+<p><b>Development.</b> Cold development (around 6 C) in MIBK:IPA 1:3 sharpens edges and reduces line-edge roughness, which directly affects the spin-wave linewidth you measure later.</p>
+<p><b>Lift-off.</b> A gentle ultrasonic pulse in warm NMP beats aggressive sonication, which can rip dots off the substrate.</p>
+<p><b>Metallurgy.</b> Deposit the permalloy by magnetron sputtering, not evaporation, to keep the composition within half a percent of 80/20. Cap with 3 nm of Al2O3 to prevent oxidation if you are not measuring immediately.</p>
+<p><b>None of this is exotic.</b> But skipping any one of these steps is the difference between a clean Kittel mode and a spectrum you cannot interpret.</p>
+<p class="pg"><i>nanofabrication</i> <i>EBL</i> <i>permalloy</i></p>
+</div></section>
+<section class="sec paper"><div class="w">
+  <h2>More from the blog</h2>
+  <div class="posts"><a class="post" href="blog-spin-waves-to-neural-networks.html"><span class="pm">AI/ML · 15 September 2026</span><h3>From Spin Waves to Neural Networks: Why Physics Intuition Matters in AI</h3></a><a class="post" href="blog-quantum-inspired-portfolio-rebalancing.html"><span class="pm">Quantum Computing · 8 September 2026</span><h3>Quantum-Inspired Optimization for Portfolio Rebalancing</h3></a><a class="post" href="blog-reading-a-spin-wave-spectrum.html"><span class="pm">Physics · 12 August 2026</span><h3>Reading a Spin-Wave Spectrum Like a Physicist</h3></a></div>
+  <div class="actions"><a class="btn line" href="blog.html">All posts</a></div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+
+</body>
+</html>

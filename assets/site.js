@@ -28,6 +28,7 @@ window.EP_SITE = {
     ['Study material', 'portal.html#study'],
     ['Mock tests', 'portal.html#tests'],
     ['Books', 'publications.html'],
+    ['Blog', 'blog.html'],
     ['Career', 'career.html'],
  //   ['About', 'about.html'],
     ['Contact', 'contact.html']

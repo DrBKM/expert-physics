@@ -213,3 +213,23 @@ tbody th{font-weight:600;color:var(--ep-ink);width:28%}
 .hvid:hover .hvid-play{transform:translate(-50%,-50%) scale(1.08)}
 .hvid-cap{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;text-align:left;font:600 .95rem/1.3 var(--ep-sans);color:#fff}
 .hvid.on::after,.hvid.on .hvid-play,.hvid.on .hvid-cap{display:none}
+
+/* ---------- research papers and blog ---------- */
+.yr{margin:30px 0 8px;font-size:1.05rem;color:var(--ep-blue)}
+.paps{list-style:none;margin:0;padding:0;border-top:1px solid var(--ep-line)}
+.paps li{padding:16px 0;border-bottom:1px solid var(--ep-line);display:grid;gap:4px}
+.paps .pt{font-size:1.02rem;line-height:1.4;color:var(--ep-night)}
+.paps .pa{font-size:.92rem;color:var(--ep-muted)} .paps .pa b{color:var(--ep-night)}
+.paps .pj{font-size:.9rem;font-style:italic;color:var(--ep-muted)}
+.paps .pl{font-size:.92rem} .paps .pl a{font-weight:600} .paps .pl a.pdf{border:1px solid var(--ep-line);border-radius:999px;padding:1px 10px}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-bottom:18px}
+.post{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--ep-line);border-radius:14px;padding:20px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.post:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(8,19,51,.12)}
+.post.feat{border-top:3px solid var(--ep-gold)}
+.post h3{margin:0;font-size:1.12rem;line-height:1.35;color:var(--ep-night)}
+.post p{margin:0;font-size:.95rem;color:var(--ep-muted)}
+.pm{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ep-blue)}
+.pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.pg i{font-style:normal;font-size:.76rem;border:1px solid var(--ep-line);border-radius:999px;padding:2px 10px;color:var(--ep-muted)}
+.prose .lede{font-size:1.15rem;line-height:1.6;border-left:3px solid var(--ep-gold);padding-left:16px;color:var(--ep-night)}
+.prose p{line-height:1.75}
