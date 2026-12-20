@@ -193,3 +193,10 @@ ${onPortal ? '' : `<a class="ep-wa" href="https://wa.me/${S.whatsapp}" target="_
     } catch (e) { box.closest('[data-hide-empty]')?.setAttribute('hidden', ''); }
   };
 })();
+
+// Help chat (common enquiries). Remove this block to switch it off.
+(function () {
+  if (/^(404|offline)\.html$/i.test(location.pathname.split('/').pop() || '')) return;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/chatbot.css'; document.head.appendChild(l);
+  const j = document.createElement('script'); j.src = 'assets/chatbot.js'; j.defer = true; document.body.appendChild(j);
+})();
