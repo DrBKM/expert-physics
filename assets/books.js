@@ -42,13 +42,16 @@ window.EP_BOOKS = [
     sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: true },
   { id: 'Electronics', title: 'Electronics for Competitive Examinations', sub: 'Electronics B.Sc, M.Sc', price: 1050, match: 'Electronics|reasoning|ইলেক্ট্রনিক্স',
     about: 'Electronics_for_Competitive_Physics with short-cut methods and timed practice sets.',
-    sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: false, hide:false },
-  { id: 'Solid-State-Physics', title: 'Solid State Physics for Competitive Examinations', sub: 'Solid State Physics', price: 1150, match: 'Solid State Physics|Condensed Matter Physics|পদার্থবিদ্যা',
+    sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: false, hide:true },
+  { id: 'Solid-State-Physics', title: 'Solid State Physics for Competitive Examinations', sub: 'Solid State Physics BSc, MSc', price: 1150, match: 'Solid State Physics|Condensed Matter Physics|পদার্থবিদ্যা',
     about: 'Solid State Physics for Competitive Physics with short-cut methods and timed practice sets.',
-    sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: false, hide:false },
-  { id: 'Classical_Quantum_Mechanics_SAMPLE', title: 'Classical and Quantum Mechanics for Competitive Examinations', sub: 'Classical and Quantum Mechanics', price: 1500, match: 'math|reasoning|গণিত',
+    sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: false, hide:true },
+  { id: 'Classical_Quantum_Mechanics_SAMPLE', title: 'Classical and Quantum Mechanics for Competitive Examinations BSc, MSc', sub: 'Classical and Quantum Mechanics', price: 1500, match: 'math|reasoning|গণিত',
     about: 'Classical and Quantum Mechanics with short-cut methods and timed practice sets.',
-    sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: false, hide:false },
+    sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: false, hide:true },
+ { id: 'Mechanics-Electromagnetic-Oscillations-SAMPLE', title: 'Mechanics & Electromagnetic Oscillations for Competitive Examinations BSc, MSc', sub: 'Mechanics & Electromagnetic Oscillations', price: 1200, match: 'Mechanics Oscillations|Electromagnetic Oscillations|তড়িৎচুম্বক',
+    about: 'Mechanics & Electromagnetic Oscillations with short-cut methods and timed practice sets.',
+    sample: '', color: ['#4A3B0B', '#B08A1C'], icon: '🧮', soon: false, hide:true },
 ];
 
 (function () {
