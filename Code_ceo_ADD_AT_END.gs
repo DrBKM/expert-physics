@@ -2,7 +2,7 @@
 // Page: ceo.html (not in the menu, not indexed). Protected by a key you choose:
 //   Apps Script ▸ Project settings ▸ Script properties ▸ Add property  OWNER_KEY = <a long secret phrase>
 // Data goes to these tabs of your main spreadsheet (created automatically on first save):
-//   CEO_Weekly_Pulse, Hire_Log, OneOnOne_Log, Faculty_Scorecard, CEO_Journal, CEO_Checklist, CEO_Projects, CEO_Project_Log, CEO_SWOT
+//   CEO_Weekly_Pulse, Hire_Log, OneOnOne_Log, Faculty_Scorecard, CEO_Journal, CEO_Checklist, CEO_Projects, CEO_Project_Log, CEO_SWOT_Scored_Scored
 const CEO_TABS = {
   pulse:    ['CEO_Weekly_Pulse',  ['week', 'inquiries', 'demos', 'admissions', 'collected', 'dues', 'attendance', 'cash', 'hours', 'note']],
   hire:     ['Hire_Log',          ['date', 'candidate', 'subject', 'test', 'clarity', 'pacing', 'board', 'patience', 'decision', 'note']],
@@ -59,17 +59,24 @@ function cpPrio_(p) {
   s.getRange(row, 5).setValue(p.priority); s.getRange(row, 8).setValue(Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'));
 }
 /* ---- SWOT: points (S/W/O/T) and a conclusion per topic, tab CEO_SWOT ---- */
-const SW_HEAD = ['id', 'topic', 'kind', 'text', 'date'];
-function swSheet_() { return ceoSheet_('CEO_SWOT', SW_HEAD); }
+const SW_HEAD = ['id', 'topic', 'kind', 'logic', 'date', 'points'];   // kind S/W/O/T = a scored point, C = conclusion (points = net score then)
+function swSheet_() { return ceoSheet_('CEO_SWOT_Scored', SW_HEAD); }
 function swRows_() {
   const s = swSheet_(), last = s.getLastRow(); if (last < 2) return [];
   return s.getRange(2, 1, last - 1, SW_HEAD.length).getValues().map(r => ({ id: String(r[0]), topic: String(r[1]), kind: String(r[2]), text: String(r[3]),
-    date: r[4] instanceof Date ? Utilities.formatDate(r[4], 'Asia/Kolkata', 'yyyy-MM-dd') : String(r[4]) })).filter(r => r.id);
+    date: r[4] instanceof Date ? Utilities.formatDate(r[4], 'Asia/Kolkata', 'yyyy-MM-dd') : String(r[4]), points: r[5] === '' ? '' : Number(r[5]) })).filter(r => r.id);
 }
 function swAdd_(p) {
   const topic = String(p.topic || '').trim().slice(0, 100), kind = String(p.kind || ''), text = String(p.text || '').trim().slice(0, 1500);
   if (!topic) throw new Error('give the analysis a topic'); if (['S', 'W', 'O', 'T', 'C'].indexOf(kind) < 0) throw new Error('bad kind'); if (!text) throw new Error('write the point');
-  swSheet_().appendRow([Utilities.getUuid().slice(0, 8), topic, kind, text, new Date(), new Date()]);
+  const pts = p.points === '' || p.points == null ? '' : Math.max(-1000, Math.min(1000, Math.round(Number(p.points)) || 0));
+  if (kind !== 'C' && pts === '') throw new Error('give the point a score');
+  swSheet_().appendRow([Utilities.getUuid().slice(0, 8), topic, kind, text, new Date(), pts, new Date()]);
+}
+function swScore_(p) {
+  const s = swSheet_(), last = s.getLastRow(); if (last < 2) return;
+  const ids = s.getRange(2, 1, last - 1, 1).getValues(), v = Math.max(1, Math.min(10, Math.round(Number(p.points)) || 1));
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(p.id)) { s.getRange(i + 2, 6).setValue(v); return; }
 }
 function swDel_(p) {
   const s = swSheet_(), last = s.getLastRow(); if (last < 2) return;
@@ -105,6 +112,7 @@ handlers.ceo = function (p) {
   } else if (p.op === 'proj') { cpSave_(p);
   } else if (p.op === 'projprio') { cpPrio_(p);
   } else if (p.op === 'swotadd') { swAdd_(p);
-  } else if (p.op === 'swotdel') { swDel_(p); }
+  } else if (p.op === 'swotdel') { swDel_(p);
+  } else if (p.op === 'swotscore') { swScore_(p); }
   return ceoAll_();
 };
