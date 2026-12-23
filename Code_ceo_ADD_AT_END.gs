@@ -2,7 +2,7 @@
 // Page: ceo.html (not in the menu, not indexed). Protected by a key you choose:
 //   Apps Script ▸ Project settings ▸ Script properties ▸ Add property  OWNER_KEY = <a long secret phrase>
 // Data goes to these tabs of your main spreadsheet (created automatically on first save):
-//   CEO_Weekly_Pulse, Hire_Log, OneOnOne_Log, Faculty_Scorecard, CEO_Journal, CEO_Checklist, CEO_Projects, CEO_Project_Log
+//   CEO_Weekly_Pulse, Hire_Log, OneOnOne_Log, Faculty_Scorecard, CEO_Journal, CEO_Checklist, CEO_Projects, CEO_Project_Log, CEO_SWOT
 const CEO_TABS = {
   pulse:    ['CEO_Weekly_Pulse',  ['week', 'inquiries', 'demos', 'admissions', 'collected', 'dues', 'attendance', 'cash', 'hours', 'note']],
   hire:     ['Hire_Log',          ['date', 'candidate', 'subject', 'test', 'clarity', 'pacing', 'board', 'patience', 'decision', 'note']],
@@ -58,8 +58,27 @@ function cpPrio_(p) {
   const s = cpSheet_(), row = cpFindRow_(s, p); if (!row) throw new Error('project not found: reload the page');
   s.getRange(row, 5).setValue(p.priority); s.getRange(row, 8).setValue(Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'));
 }
+/* ---- SWOT: points (S/W/O/T) and a conclusion per topic, tab CEO_SWOT ---- */
+const SW_HEAD = ['id', 'topic', 'kind', 'text', 'date'];
+function swSheet_() { return ceoSheet_('CEO_SWOT', SW_HEAD); }
+function swRows_() {
+  const s = swSheet_(), last = s.getLastRow(); if (last < 2) return [];
+  return s.getRange(2, 1, last - 1, SW_HEAD.length).getValues().map(r => ({ id: String(r[0]), topic: String(r[1]), kind: String(r[2]), text: String(r[3]),
+    date: r[4] instanceof Date ? Utilities.formatDate(r[4], 'Asia/Kolkata', 'yyyy-MM-dd') : String(r[4]) })).filter(r => r.id);
+}
+function swAdd_(p) {
+  const topic = String(p.topic || '').trim().slice(0, 100), kind = String(p.kind || ''), text = String(p.text || '').trim().slice(0, 1500);
+  if (!topic) throw new Error('give the analysis a topic'); if (['S', 'W', 'O', 'T', 'C'].indexOf(kind) < 0) throw new Error('bad kind'); if (!text) throw new Error('write the point');
+  swSheet_().appendRow([Utilities.getUuid().slice(0, 8), topic, kind, text, new Date(), new Date()]);
+}
+function swDel_(p) {
+  const s = swSheet_(), last = s.getLastRow(); if (last < 2) return;
+  const ids = s.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(p.id)) { s.deleteRow(i + 2); return; }
+}
 function ceoAll_() {
   const out = {ok: true};
+  out.swot = swRows_();
   out.projects = cpRows_();
   Object.keys(CEO_TABS).forEach(k => {
     out[k] = ceoRows_(CEO_TABS[k][0], CEO_TABS[k][1], 30);
@@ -84,6 +103,8 @@ handlers.ceo = function (p) {
     const i = v.findIndex((r, j) => j > 0 && r[0] === p.item), val = [p.item, p.done ? 'TRUE' : 'FALSE', p.done ? new Date() : ''];
     if (i > 0) s.getRange(i + 1, 1, 1, 3).setValues([val]); else s.appendRow(val);
   } else if (p.op === 'proj') { cpSave_(p);
-  } else if (p.op === 'projprio') { cpPrio_(p); }
+  } else if (p.op === 'projprio') { cpPrio_(p);
+  } else if (p.op === 'swotadd') { swAdd_(p);
+  } else if (p.op === 'swotdel') { swDel_(p); }
   return ceoAll_();
 };

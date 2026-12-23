@@ -59,6 +59,13 @@
   .pask .bt button{border:0;border-radius:7px;padding:8px 12px;font:600 13.5px var(--ep-sans);color:#fff;cursor:pointer} .pask .bt .sk{background:#fff;color:var(--ep-muted);border:1px solid var(--ep-line)}
   .pbar{height:9px;background:#E7ECF5;border-radius:5px;overflow:hidden;min-width:90px} .pbar i{display:block;height:100%;background:#E8A33D}
   .pr{font-size:11px;color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+  .sw4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0} @media(max-width:640px){.sw4{grid-template-columns:1fr}}
+  .sq{border-radius:12px;padding:10px 12px;color:#fff;min-height:170px} .sq h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between}
+  .sq.S{background:#2d7d6a}.sq.W{background:#9a3f4a}.sq.O{background:#35538f}.sq.T{background:#a8782a}
+  .sq ul{list-style:none;margin:0 0 8px;padding:0} .sq li{background:rgba(0,0,0,.25);border-radius:8px;padding:6px 9px;margin-top:5px;font-size:13.5px;display:flex;gap:8px;justify-content:space-between}
+  .sq li button{border:0;background:transparent;color:#fff;opacity:.7;cursor:pointer;font-size:16px;line-height:1} .sq li button:hover{opacity:1}
+  .sq form{display:flex;gap:6px} .sq form input{flex:1;min-width:0;padding:7px 9px;border:0;border-radius:7px;font:13.5px var(--ep-sans)} .sq form button{border:0;border-radius:7px;background:#fff;color:#111;font:600 13px var(--ep-sans);padding:0 12px;cursor:pointer}
+  .sw-tows{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px;margin:6px 0 0;padding-left:0;list-style:none} @media(max-width:640px){.sw-tows{grid-template-columns:1fr}}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -80,7 +87,7 @@
   <div id="desk" hidden>
     <div class="tabs" id="tabs">
       <button class="on" data-t="today">Today</button><button data-t="ceo">CEO dashboard</button><button data-t="hr">HR &amp; team</button>
-      <button data-t="proj">Projects</button><button data-t="play">Playbook &amp; checklist</button><button data-t="journal">Journal</button>
+      <button data-t="proj">Projects</button><button data-t="swot">SWOT</button><button data-t="play">Playbook &amp; checklist</button><button data-t="journal">Journal</button>
       <button type="button" id="lockBtn" style="margin-left:auto">🔒 Lock</button>
     </div>
 
@@ -194,6 +201,23 @@
       </div>
     </div>
 
+    <!-- SWOT -->
+    <div data-p="swot" hidden>
+      <div class="box"><h3>SWOT analysis</h3>
+        <p class="muted">Pick or start a topic (a decision, a batch, a hire, a new course). Add points to each box over days, then write the conclusion. Saved in the <b>CEO_SWOT</b> tab.</p>
+        <form class="f" id="fSwTopic" onsubmit="return false" style="grid-template-columns:1fr 1fr"><label>Topic<select id="swPick"></select></label>
+          <label id="swNewL" hidden>New topic name<input id="swNew" maxlength="100" placeholder="e.g. Open a Class XI NEET batch in 2027"></label></form>
+        <div class="sw4" id="sw4"></div>
+        <div class="muted" id="swHint" style="margin-bottom:6px"></div>
+        <h3 style="margin-top:14px">Conclusion</h3>
+        <ul class="sw-tows"><li><b>Strengths + Opportunities:</b> what to push</li><li><b>Weaknesses + Opportunities:</b> what to fix to seize them</li>
+          <li><b>Strengths + Threats:</b> how to defend</li><li><b>Weaknesses + Threats:</b> what to avoid or stop</li></ul>
+        <form class="f" id="fSwC" style="grid-template-columns:1fr"><label class="wide">My conclusion and decision<textarea id="swC" rows="4" maxlength="1500" placeholder="After weighing the four boxes, I decide…"></textarea></label>
+          <button class="btn gold" type="submit">Save conclusion</button><span class="msg" id="swMsg"></span></form>
+        <div class="muted" id="swPrev"></div>
+      </div>
+    </div>
+
     <!-- PLAYBOOK -->
     <div data-p="play" hidden>
       <div class="box"><h3>Split the two roles</h3>
@@ -270,7 +294,7 @@ function kpiHtml(P){
     .map(([l,v,s])=>`<div class="kpi"><small>${l}</small><b>${v}</b>${s||''}</div>`).join('');
 }
 function drawAll(){
-  drawProj();
+  drawProj(); drawSwot();
   const P=D.pulse||[];
   $('kpis').innerHTML=kpiHtml(P); $('kpiToday').innerHTML=kpiHtml(P);
   table('tPulse',[['week','Week'],['inquiries','Inq.',0,1],['demos','Demos',0,1],['admissions','Adm.',0,1],['x','Conv.',r=>pct(Number(r.admissions)||0,Number(r.demos)||0),1],['collected','Collected',r=>rs(r.collected),1],['dues','Dues',r=>rs(r.dues),1],['attendance','Att. %',0,1],['cash','Cash',r=>rs(r.cash),1],['note','Decision']],P);
@@ -322,6 +346,31 @@ $('fProj').onsubmit=async e=>{ e.preventDefault(); const f=e.target, v=$('pPick'
   try{ D=await call('proj',{row:isNew?0:v,name,type:f.type.value,priority:$('pPrio').value,status:$('pStatus').value,progress:$('pProg').value,due:$('pDue').value,note:$('pNote').value});
     m.textContent='Saved ✓'; $('pNote').value=''; $('pNew').value=''; drawAll(); }
   catch(err){ m.textContent='Not saved: '+err.message; } b.disabled=false; };
+
+/* ---- SWOT ---- */
+const SWK=[['S','Strengths','inside, helps'],['W','Weaknesses','inside, hurts'],['O','Opportunities','outside, helps'],['T','Threats','outside, hurts']];
+let SWT='';
+function drawSwot(){
+  const R=D.swot||[], topics=[...new Set(R.map(r=>r.topic).concat(SWT?[SWT]:[]))], sel=$('swPick');
+  if(SWT===''&&topics.length) SWT=topics[topics.length-1];
+  sel.innerHTML='<option value="">Choose…</option>'+topics.map(t=>`<option${t===SWT?' selected':''}>${esc(t)}</option>`).join('')+'<option value="__new">+ New topic</option>';
+  if(SWT&&topics.includes(SWT)) sel.value=SWT; $('swNewL').hidden=sel.value!=='__new';
+  const mine=R.filter(r=>r.topic===SWT);
+  $('sw4').innerHTML=SWK.map(([k,n,h])=>{ const L=mine.filter(r=>r.kind===k);
+    return `<div class="sq ${k}"><h4>${n} (${L.length}) <small style="font-weight:400;opacity:.8">${h}</small></h4><ul>${L.map(r=>`<li><span>${esc(r.text)}</span><button type="button" title="Delete" data-del="${esc(r.id)}">×</button></li>`).join('')}</ul>
+      <form data-k="${k}"><input placeholder="Add a point…" maxlength="1500" required><button>Add</button></form></div>`; }).join('');
+  const c=mine.filter(r=>r.kind==='C'), last=c[c.length-1];
+  $('swC').value=last?last.text:''; $('swPrev').textContent=c.length>1?'Earlier conclusions: '+c.slice(0,-1).map(x=>x.date+': '+x.text).join('  ·  '):'';
+  $('swHint').textContent=SWT?`${mine.filter(r=>r.kind!=='C').length} points so far. ${mine.length&&SWK.some(([k])=>!mine.some(r=>r.kind===k))?'Some boxes are still empty: add at least one point to each before concluding.':''}`:'Choose a topic or start a new one to begin.';
+}
+$('swPick').onchange=e=>{ if(e.target.value==='__new'){ $('swNewL').hidden=false; $('swNew').focus(); } else { SWT=e.target.value; drawSwot(); } };
+$('swNew').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=$('swNew').value.trim(); if(v){ SWT=v; $('swNew').value=''; $('swNewL').hidden=true; drawSwot(); } } };
+async function swCall(op,p){ try{ D=await call(op,p); drawAll(); return true; }catch(e){ alert('Not saved: '+e.message); return false; } }
+$('sw4').addEventListener('submit',async e=>{ e.preventDefault(); if(!SWT){ alert('Choose a topic first (or type a new one and press Enter).'); return; }
+  const f=e.target, i=f.querySelector('input'), v=i.value.trim(); if(!v) return; f.querySelector('button').disabled=true; await swCall('swotadd',{topic:SWT,kind:f.dataset.k,text:v}); });
+$('sw4').addEventListener('click',e=>{ const b=e.target.closest('button[data-del]'); if(b&&confirm('Delete this point?')) swCall('swotdel',{id:b.dataset.del}); });
+$('fSwC').onsubmit=async e=>{ e.preventDefault(); const t=$('swC').value.trim(), m=$('swMsg'); if(!SWT){ m.textContent='Choose a topic first.'; return; } if(!t){ m.textContent='Write the conclusion.'; return; }
+  m.textContent='Saving…'; const ok=await swCall('swotadd',{topic:SWT,kind:'C',text:t}); $('swMsg').textContent=ok?'Saved ✓':''; };
 
 /* ---- checklist (saved in the sheet) ---- */
 const CL=[
